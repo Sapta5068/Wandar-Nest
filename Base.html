@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}WanderNest{% endblock %} — Travel & Tours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Variables ── */
+    :root {
+      --ink: #0e1117;
+      --cream: #f7f3ec;
+      --gold: #c9922a;
+      --gold-light: #f0c96f;
+      --teal: #1a7a6e;
+      --teal-light: #2ca89a;
+      --coral: #e0533a;
+      --cloud: #f0ede6;
+      --white: #ffffff;
+      --muted: #6b6560;
+      --border: rgba(201,146,42,0.25);
+      --shadow: 0 8px 40px rgba(14,17,23,0.12);
+      --radius: 14px;
+      --nav-h: 72px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ── Navbar ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: var(--nav-h);
+      background: rgba(14,17,23,0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(201,146,42,0.2);
+      display: flex; align-items: center;
+      padding: 0 40px;
+      gap: 36px;
+    }
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.5px;
+      margin-right: auto;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-brand span { color: var(--gold-light); }
+    .nav-brand .compass { font-size: 1.3rem; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-links a {
+      color: rgba(255,255,255,0.75);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      letter-spacing: 0.2px;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--white);
+      background: rgba(255,255,255,0.1);
+    }
+    .nav-links a.active { color: var(--gold-light); }
+    .nav-cta {
+      background: var(--gold);
+      color: var(--ink) !important;
+      font-weight: 600 !important;
+      padding: 9px 20px !important;
+      border-radius: 8px !important;
+      transition: background 0.2s, transform 0.15s !important;
+    }
+    .nav-cta:hover { background: var(--gold-light) !important; transform: translateY(-1px); }
+
+    /* ── Main content offset ── */
+    .page-body { padding-top: var(--nav-h); }
+
+    /* ── Flash messages ── */
+    .flash-zone {
+      position: fixed; top: calc(var(--nav-h) + 12px); right: 20px;
+      z-index: 2000; display: flex; flex-direction: column; gap: 10px;
+      max-width: 380px;
+    }
+    .flash-msg {
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.4s ease;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .flash-msg.success { background: #ecfdf5; color: #065f46; border-left: 4px solid #10b981; }
+    .flash-msg.error   { background: #fef2f2; color: #991b1b; border-left: 4px solid #ef4444; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── Section wrapper ── */
+    .section { padding: 80px 40px; max-width: 1200px; margin: 0 auto; }
+    .section-sm { padding: 50px 40px; max-width: 1200px; margin: 0 auto; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .section-title .accent { color: var(--gold); font-style: italic; }
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-top: 12px;
+      max-width: 560px;
+    }
+    .section-header { margin-bottom: 48px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.22s;
+      letter-spacing: 0.2px;
+    }
+    .btn-primary { background: var(--gold); color: var(--ink); }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,146,42,0.35); }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-teal:hover { background: var(--teal-light); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(26,122,110,0.35); }
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--white); }
+    .btn-outline-gold {
+      background: transparent;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+    }
+    .btn-outline-gold:hover { background: var(--gold); color: var(--ink); }
+    .btn-lg { padding: 16px 36px; font-size: 1.05rem; }
+    .btn-sm { padding: 9px 18px; font-size: 0.85rem; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(14,17,23,0.07);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(14,17,23,0.14); }
+
+    /* ── Form styles ── */
+    .form-group { margin-bottom: 22px; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid rgba(14,17,23,0.15);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,146,42,0.12);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .badge-gold   { background: rgba(201,146,42,0.15); color: var(--gold); }
+    .badge-teal   { background: rgba(26,122,110,0.12); color: var(--teal); }
+    .badge-coral  { background: rgba(224,83,58,0.12);  color: var(--coral); }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,0.7);
+      padding: 60px 40px 30px;
+      margin-top: 80px;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--white); margin-bottom: 14px; }
+    .footer-brand span { color: var(--gold-light); }
+    .footer-desc { font-size: 0.9rem; line-height: 1.7; }
+    .footer-col h4 { color: var(--white); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px; }
+    .footer-col a { display: block; font-size: 0.9rem; margin-bottom: 10px; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--gold-light); }
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.85rem;
+    }
+    .footer-bottom span { color: var(--gold-light); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 0 40px;
+    }
+
+    /* ── Scroll to top ── */
+    .scroll-top {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 46px; height: 46px;
+      background: var(--gold);
+      color: var(--ink);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 16px rgba(201,146,42,0.4);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 999;
+    }
+    .scroll-top:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(201,146,42,0.5); }
+
+    /* ── Utility ── */
+    .text-gold   { color: var(--gold); }
+    .text-teal   { color: var(--teal); }
+    .text-muted  { color: var(--muted); }
+    .text-center { text-align: center; }
+    .mt-8  { margin-top: 8px;  }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mt-32 { margin-top: 32px; }
+    .flex  { display: flex; }
+    .items-center { align-items: center; }
+    .gap-8  { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .gap-16 { gap: 16px; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <!-- Navbar -->
+  <nav>
+    <a href="{{ url_for('home') }}" class="nav-brand">
+      <span class="compass">🧭</span>
+      Wander<span>Nest</span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}"     class="{{ 'active' if request.endpoint == 'home' }}">Home</a>
+      <a href="{{ url_for('packages') }}" class="{{ 'active' if request.endpoint in ['packages','package_detail','book_package'] }}">Packages</a>
+      <a href="{{ url_for('tickets') }}"  class="{{ 'active' if request.endpoint == 'tickets' }}">Buy Tickets</a>
+      <a href="{{ url_for('vehicles') }}" class="{{ 'active' if request.endpoint == 'vehicles' }}">Book Vehicles</a>
+      <a href="{{ url_for('services') }}" class="{{ 'active' if request.endpoint == 'services' }}">Services</a>
+      <a href="{{ url_for('contact') }}"  class="{{ 'active' if request.endpoint == 'contact' }}">Contact</a>
+      <a href="{{ url_for('packages') }}" class="nav-cta">Book Now →</a>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="flash-zone">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash-msg {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <div class="page-body">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Wander<span>Nest</span></div>
+        <p class="footer-desc">India's most trusted travel companion — from the snow-capped Himalayas to the sun-kissed shores of Bali. We make every journey unforgettable.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="{{ url_for('packages') }}?category=domestic">Domestic Tours</a>
+        <a href="{{ url_for('packages') }}?category=international">International</a>
+        <a href="{{ url_for('tickets') }}">Buy Tickets</a>
+        <a href="{{ url_for('vehicles') }}">Book Vehicles</a>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="#">Flight Booking</a>
+        <a href="#">Hotel Reservations</a>
+        <a href="#">Travel Insurance</a>
+        <a href="#">Visa Assistance</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="{{ url_for('services') }}">Our Services</a>
+        <a href="{{ url_for('contact') }}">Contact Us</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms & Conditions</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2024 <span>WanderNest Travel</span>. All rights reserved.</div>
+      <div>Made with ♥ in India 🇮🇳</div>
+    </div>
+  </footer>
+
+  <a href="#" class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">↑</a>
+
+  <script>
+    // Auto-dismiss flash messages
+    setTimeout(() => {
+      document.querySelectorAll('.flash-msg').forEach(el => {
+        el.style.transition = 'opacity 0.5s';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 500);
+      });
+    }, 4500);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

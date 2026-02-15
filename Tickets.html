@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}Buy Tickets — WanderNest{% endblock %}
+
+{% block head %}
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, var(--teal) 0%, #0d5a51 100%);
+    padding: 70px 40px;
+    position: relative; overflow: hidden;
+  }
+  .page-hero::after { content: '🎫'; position: absolute; right: 80px; top: 50%; transform: translateY(-50%); font-size: 9rem; opacity: 0.1; }
+  .page-hero-inner { max-width: 1200px; margin: 0 auto; }
+  .page-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); color: var(--white); font-weight: 800; margin-bottom: 10px; }
+  .page-hero h1 em { font-style: italic; color: var(--gold-light); }
+  .page-hero p { color: rgba(255,255,255,0.65); font-size: 1rem; }
+
+  .ticket-type-tabs {
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    position: sticky; top: 72px; z-index: 100;
+    box-shadow: 0 2px 12px rgba(14,17,23,0.06);
+  }
+  .ticket-tabs-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 40px;
+    display: flex; gap: 0;
+  }
+  .ticket-tab {
+    padding: 18px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ticket-tab:hover { color: var(--ink); }
+  .ticket-tab.active { color: var(--teal); border-bottom-color: var(--teal); font-weight: 600; }
+
+  .ticket-panel { display: none; }
+  .ticket-panel.active { display: block; }
+
+  .ticket-form-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 40px;
+    box-shadow: 0 4px 24px rgba(14,17,23,0.08);
+    border: 1px solid var(--border);
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .swap-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    align-self: flex-end;
+    margin-bottom: 6px;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .swap-btn:hover { background: var(--teal-light); transform: rotate(180deg); }
+
+  .class-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-top: 4px;
+  }
+  .class-option {
+    position: relative;
+  }
+  .class-option input[type="radio"] { position: absolute; opacity: 0; }
+  .class-option label {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px;
+    padding: 14px 12px;
+    border: 2px solid rgba(14,17,23,0.15);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .class-option input[type="radio"]:checked + label {
+    border-color: var(--teal);
+    background: rgba(26,122,110,0.07);
+    color: var(--teal);
+  }
+  .class-option label .icon { font-size: 1.4rem; }
+
+  .popular-routes { margin-top: 50px; }
+  .popular-routes h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+  .route-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .route-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .route-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14,17,23,0.08); }
+  .route-from-to { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+  .route-from-to span { color: var(--teal); font-size: 0.8rem; margin: 0 6px; }
+  .route-price { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--gold); }
+  .route-type { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="color:var(--gold-light); font-size:0.8rem; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px; font-weight:600;">🎫 Online Tickets</div>
+    <h1>Book Tickets<br><em>Instantly Online</em></h1>
+    <p>Flights, trains, and buses — all in one place with the best fares guaranteed.</p>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="ticket-type-tabs">
+  <div class="ticket-tabs-inner">
+    <button class="ticket-tab active" onclick="switchTab('flights', this)">✈️ Flights</button>
+    <button class="ticket-tab" onclick="switchTab('trains', this)">🚂 Trains</button>
+    <button class="ticket-tab" onclick="switchTab('buses', this)">🚌 Buses</button>
+  </div>
+</div>
+
+<div class="section">
+
+  <!-- ── FLIGHTS PANEL ── -->
+  <div id="tab-flights" class="ticket-panel active">
+    <div class="ticket-form-card">
+      <h2 style="font-family:'Playfair Display',serif; font-size:1.45rem; margin-bottom:8px;">✈️ Search Flights</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Compare fares across 50+ airlines — domestic and international.</p>
+      
+      <!-- Trip type -->
+      <div style="display:flex; gap:16px; margin-bottom:28px;">
+        {% for t in [("one_way","One Way"),("round_trip","Round Trip"),("multi_city","Multi-city")] %}
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.9rem; font-weight:500;">
+          <input type="radio" name="trip_type_f" value="{{ t[0] }}" {{ 'checked' if t[0]=='round_trip' }} style="accent-color: var(--teal);">
+          {{ t[1] }}
+        </label>
+        {% endfor %}
+      </div>
+
+      <form method="POST" action="{{ url_for('book_ticket') }}">
+        <input type="hidden" name="ticket_type" value="flight">
+        <div style="display:flex; gap:12px; align-items:flex-end; margin-bottom:20px;">
+          <div class="form-group" style="flex:1; margin:0;">
+            <label>From</label>
+            <input type="text" name="from_city" placeholder="Delhi (DEL)" required>
+          </div>
+          <button type="button" class="swap-btn" onclick="swapCities()">⇄</button>
+          <div class="form-group" style="flex:1; margin:0;">
+            <label>To</label>
+            <input type="text" name="to_city" id="to_city" placeholder="Mumbai (BOM)" required>
+          </div>
+        </div>
+        <div class="form-row-3" style="margin-bottom:20px;">
+          <div class="form-group">
+            <label>Departure</label>
+            <input type="date" name="travel_date" required>
+          </div>
+          <div class="form-group">
+            <label>Return (optional)</label>
+            <input type="date" name="return_date">
+          </div>
+          <div class="form-group">
+            <label>Passengers</label>
+            <select name="passengers">
+              <option>1 Adult</option>
+              <option>2 Adults</option>
+              <option>3 Adults</option>
+              <option>4 Adults</option>
+              <option>2 Adults + 1 Child</option>
+              <option>2 Adults + 2 Children</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:28px;">
+          <label>Cabin Class</label>
+          <div class="class-grid">
+            {% for val, icon, lbl in [("economy","💺","Economy"),("premium","🛋️","Premium Economy"),("business","🥂","Business / First")] %}
+            <div class="class-option">
+              <input type="radio" name="cabin" id="cabin_{{ val }}" value="{{ val }}" {{ 'checked' if val=='economy' }}>
+              <label for="cabin_{{ val }}">
+                <span class="icon">{{ icon }}</span>{{ lbl }}
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-teal btn-lg" style="width:100%;">🔍 Search Available Flights</button>
+      </form>
+    </div>
+
+    <div class="popular-routes">
+      <h2>Popular Flight Routes</h2>
+      <div class="route-grid">
+        {% set routes = [("Delhi","Mumbai","From ₹2,499"),("Mumbai","Goa","From ₹1,899"),("Bangalore","Kolkata","From ₹3,299"),("Chennai","Hyderabad","From ₹1,699"),("Delhi","Manali","From ₹4,199"),("Mumbai","Singapore","From ₹12,999"),("Delhi","Dubai","From ₹9,499"),("Bangalore","Bangkok","From ₹8,999")] %}
+        {% for f,t,p in routes %}
+        <div class="route-card">
+          <div>
+            <div class="route-from-to">{{ f }} <span>→</span> {{ t }}</div>
+            <div class="route-type">Direct / Non-stop available</div>
+          </div>
+          <div class="route-price">{{ p }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRAINS PANEL ── -->
+  <div id="tab-trains" class="ticket-panel">
+    <div class="ticket-form-card">
+      <h2 style="font-family:'Playfair Display',serif; font-size:1.45rem; margin-bottom:8px;">🚂 Search Trains</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Book Indian Railways tickets with live seat availability across all classes.</p>
+
+      <form method="POST" action="{{ url_for('book_ticket') }}">
+        <input type="hidden" name="ticket_type" value="train">
+        <div style="display:flex; gap:12px; align-items:flex-end; margin-bottom:20px;">
+          <div class="form-group" style="flex:1; margin:0;">
+            <label>From Station</label>
+            <input type="text" name="from_city" placeholder="New Delhi (NDLS)" required>
+          </div>
+          <button type="button" class="swap-btn" onclick="swapCities()">⇄</button>
+          <div class="form-group" style="flex:1; margin:0;">
+            <label>To Station</label>
+            <input type="text" name="to_city" placeholder="Howrah Jn (HWH)" required>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:20px;">
+          <div class="form-group">
+            <label>Journey Date</label>
+            <input type="date" name="travel_date" required>
+          </div>
+          <div class="form-group">
+            <label>Number of Passengers</label>
+            <select name="passengers">
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:28px;">
+          <label>Travel Class</label>
+          <div class="class-grid">
+            {% for val, icon, lbl in [("sleeper","🛏️","Sleeper (SL)"),("3ac","❄️","3 Tier AC"),("2ac","🌬️","2 Tier AC"),("1ac","👑","1st Class AC"),("cc","🪑","Chair Car (CC)"),("2s","🎟️","2nd Seating")] %}
+            <div class="class-option">
+              <input type="radio" name="train_class" id="tc_{{ val }}" value="{{ val }}" {{ 'checked' if val=='sleeper' }}>
+              <label for="tc_{{ val }}"><span class="icon">{{ icon }}</span>{{ lbl }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-teal btn-lg" style="width:100%;">🔍 Check Train Availability</button>
+      </form>
+    </div>
+
+    <div class="popular-routes" style="margin-top:40px;">
+      <h2>Popular Train Routes</h2>
+      <div class="route-grid">
+        {% set troutes = [("New Delhi","Mumbai","Rajdhani Express"),("Mumbai","Pune","Deccan Queen"),("Kolkata","Chennai","Coromandel Exp"),("Delhi","Jaipur","Shatabdi Express"),("Bangalore","Chennai","Shatabdi Express"),("Varanasi","Lucknow","Intercity Exp")] %}
+        {% for f,t,tr in troutes %}
+        <div class="route-card">
+          <div>
+            <div class="route-from-to">{{ f }} <span>→</span> {{ t }}</div>
+            <div class="route-type">{{ tr }}</div>
+          </div>
+          <div style="color:var(--teal); font-size:0.8rem; font-weight:600;">Available</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BUSES PANEL ── -->
+  <div id="tab-buses" class="ticket-panel">
+    <div class="ticket-form-card">
+      <h2 style="font-family:'Playfair Display',serif; font-size:1.45rem; margin-bottom:8px;">🚌 Search Buses</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Comfortable, affordable intercity and tourist bus services across India.</p>
+
+      <form method="POST" action="{{ url_for('book_ticket') }}">
+        <input type="hidden" name="ticket_type" value="bus">
+        <div style="display:flex; gap:12px; align-items:flex-end; margin-bottom:20px;">
+          <div class="form-group" style="flex:1; margin:0;">
+            <label>From City</label>
+            <input type="text" name="from_city" placeholder="Bangalore" required>
+          </div>
+          <button type="button" class="swap-btn" onclick="swapCities()">⇄</button>
+          <div class="form-group" style="flex:1; margin:0;">
+            <label>To City</label>
+            <input type="text" name="to_city" placeholder="Mysore" required>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:20px;">
+          <div class="form-group">
+            <label>Date of Travel</label>
+            <input type="date" name="travel_date" required>
+          </div>
+          <div class="form-group">
+            <label>Number of Seats</label>
+            <select name="seats">
+              <option>1 Seat</option><option>2 Seats</option><option>3 Seats</option><option>4 Seats</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:28px;">
+          <label>Bus Type</label>
+          <div class="class-grid">
+            {% for val, icon, lbl in [("sleeper","🛏️","Sleeper"),("ac_sleeper","❄️","AC Sleeper"),("semi_sleeper","🪑","Semi-Sleeper"),("ac_chair","💺","AC Chair Car"),("volvo","🚍","Volvo AC"),("mini","🚐","Mini Bus")] %}
+            <div class="class-option">
+              <input type="radio" name="bus_type" id="bt_{{ val }}" value="{{ val }}" {{ 'checked' if val=='sleeper' }}>
+              <label for="bt_{{ val }}"><span class="icon">{{ icon }}</span>{{ lbl }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-teal btn-lg" style="width:100%;">🔍 Search Buses</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchTab(tab, el) {
+    document.querySelectorAll('.ticket-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.ticket-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    el.classList.add('active');
+  }
+  function swapCities() {
+    const from = document.querySelector('[name="from_city"]');
+    const to = document.querySelector('[name="to_city"]');
+    if (from && to) { const tmp = from.value; from.value = to.value; to.value = tmp; }
+  }
+</script>
+{% endblock %}

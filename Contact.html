@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — WanderNest{% endblock %}
+
+{% block head %}
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, #1a2e3a 0%, #0f1e27 100%);
+    padding: 70px 40px;
+    position: relative; overflow: hidden;
+  }
+  .page-hero::after { content: '💬'; position: absolute; right: 80px; top: 50%; transform: translateY(-50%); font-size: 9rem; opacity: 0.08; }
+  .page-hero-inner { max-width: 1200px; margin: 0 auto; }
+  .page-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); color: var(--white); font-weight: 800; margin-bottom: 10px; }
+  .page-hero h1 em { font-style: italic; color: var(--gold-light); }
+  .page-hero p { color: rgba(255,255,255,0.65); font-size: 1rem; }
+
+  .contact-grid { display: grid; grid-template-columns: 1fr 420px; gap: 48px; align-items: start; }
+
+  .contact-form-card {
+    background: var(--white); border-radius: 18px;
+    padding: 44px; box-shadow: 0 6px 32px rgba(14,17,23,0.1);
+    border: 1px solid var(--border);
+  }
+  .contact-form-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  .contact-form-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+  .subject-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 6px;
+  }
+  .subject-opt { position: relative; }
+  .subject-opt input[type="radio"] { position: absolute; opacity: 0; }
+  .subject-opt label {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 14px;
+    border: 2px solid rgba(14,17,23,0.14);
+    border-radius: 10px; cursor: pointer;
+    transition: all 0.2s; font-size: 0.85rem; font-weight: 500;
+  }
+  .subject-opt input[type="radio"]:checked + label {
+    border-color: var(--gold); background: rgba(201,146,42,0.07); color: var(--gold);
+  }
+
+  .contact-info-card {
+    background: linear-gradient(135deg, var(--ink), #1e2a38);
+    border-radius: 18px; padding: 40px 36px; color: var(--white);
+    position: sticky; top: 90px;
+  }
+  .contact-info-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .contact-info-card > p { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 32px; }
+  .contact-detail {
+    display: flex; gap: 16px; margin-bottom: 26px;
+    padding-bottom: 26px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .contact-detail:last-of-type { border-bottom: none; margin-bottom: 0; }
+  .cd-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    background: rgba(201,146,42,0.15);
+    border: 1px solid rgba(201,146,42,0.25);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .cd-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.45); margin-bottom: 4px; }
+  .cd-val   { font-size: 0.95rem; font-weight: 500; line-height: 1.5; }
+
+  .office-hours {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-top: 28px;
+  }
+  .office-hours h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+  .oh-row { display: flex; justify-content: space-between; font-size: 0.875rem; padding: 6px 0; }
+  .oh-row .day { color: rgba(255,255,255,0.65); }
+  .oh-row .time { color: var(--gold-light); font-weight: 500; }
+
+  .social-links { display: flex; gap: 10px; margin-top: 28px; }
+  .social-link {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .social-link:hover { background: rgba(201,146,42,0.2); border-color: rgba(201,146,42,0.3); }
+
+  .faq-section { margin-top: 60px; }
+  .faq-section h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 28px; }
+  .faq-item {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+  }
+  .faq-q {
+    padding: 18px 24px;
+    font-weight: 600; font-size: 0.95rem;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    user-select: none;
+  }
+  .faq-q span.arrow { transition: transform 0.25s; }
+  .faq-item.open .faq-q span.arrow { transform: rotate(180deg); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    color: var(--muted); font-size: 0.9rem; line-height: 1.7;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding: 0 24px 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="color:var(--gold-light); font-size:0.8rem; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px; font-weight:600;">💬 Get in Touch</div>
+    <h1>We're Here to <em>Help You Travel</em></h1>
+    <p>Questions, custom itineraries, group bookings — our travel experts are ready to assist.</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="contact-grid">
+
+    <!-- Contact Form -->
+    <div>
+      <div class="contact-form-card">
+        <h2>Send Us a Message</h2>
+        <p>Fill the form below and our team will respond within 24 hours.</p>
+
+        <form method="POST" action="{{ url_for('contact') }}">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" name="name" placeholder="Full name" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" name="email" placeholder="you@email.com" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX">
+            </div>
+            <div class="form-group">
+              <label>City / Location</label>
+              <input type="text" name="city" placeholder="Your city">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>What can we help with?</label>
+            <div class="subject-grid">
+              {% for val, icon, label in [
+                ("package","🗺️","Package Enquiry"),
+                ("booking","📋","Booking Support"),
+                ("custom","✍️","Custom Itinerary"),
+                ("cancel","↩️","Cancellation / Refund"),
+                ("complaint","🔔","Feedback / Complaint"),
+                ("other","💬","General Query")
+              ] %}
+              <div class="subject-opt">
+                <input type="radio" name="subject" id="sub_{{ val }}" value="{{ val }}" {{ 'checked' if val=='package' }}>
+                <label for="sub_{{ val }}">{{ icon }} {{ label }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:20px;">
+            <label>Destination of Interest (optional)</label>
+            <input type="text" name="destination" placeholder="e.g. Bali, Manali, Rajasthan…">
+          </div>
+          <div class="form-group">
+            <label>Your Message</label>
+            <textarea name="message" rows="5" placeholder="Tell us about your dream trip, dates, group size, budget…" style="resize: vertical;" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">🚀 Send Message</button>
+        </form>
+      </div>
+
+      <!-- FAQ -->
+      <div class="faq-section">
+        <h2>Frequently Asked <span style="color:var(--gold); font-style:italic;">Questions</span></h2>
+        {% for q, a in [
+          ("How do I cancel or modify my booking?","You can cancel or modify your booking by contacting our support team at least 48 hours before departure. Most packages offer free cancellation within this window. Head to our Contact page or call our helpline."),
+          ("Is travel insurance included in packages?","Travel insurance is not included by default but is highly recommended. We offer comprehensive coverage plans starting at ₹499 — ask us when booking."),
+          ("Can I customise a package for a group?","Absolutely! We specialise in group travel. Share your group size, interests, and budget with us via the contact form and we'll design a custom itinerary."),
+          ("What payment methods do you accept?","We accept all major debit/credit cards, net banking, UPI (GPay, PhonePe, Paytm), and EMI options on select packages."),
+          ("How is WanderNest different from other travel agencies?","WanderNest curates every package with firsthand expertise, offers 24/7 dedicated support, and ensures transparent pricing with zero hidden charges. We plant a tree for every booking too!")
+        ] %}
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">{{ q }} <span class="arrow">▾</span></div>
+          <div class="faq-a">{{ a }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Contact Info -->
+    <div>
+      <div class="contact-info-card">
+        <h3>Contact Information</h3>
+        <p>Reach us through any channel — we respond fast.</p>
+
+        {% for icon, label, val in [
+          ("📞","Phone / WhatsApp","+91 98765 43210\n+91 11 4567 8901"),
+          ("✉️","Email","hello@wandernest.in\nsupport@wandernest.in"),
+          ("📍","Head Office","WanderNest Travel Pvt. Ltd.\n12, Connaught Place, New Delhi — 110001"),
+          ("🕐","24/7 Helpline","+91 1800 123 4567\nToll-free | Available always")
+        ] %}
+        <div class="contact-detail">
+          <div class="cd-icon">{{ icon }}</div>
+          <div>
+            <div class="cd-label">{{ label }}</div>
+            <div class="cd-val" style="white-space: pre-line;">{{ val }}</div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="office-hours">
+          <h4>⏰ Office Hours</h4>
+          {% for day, time in [("Monday – Friday","9:00 AM – 8:00 PM"),("Saturday","10:00 AM – 6:00 PM"),("Sunday","11:00 AM – 4:00 PM"),("Public Holidays","Helpline only")] %}
+          <div class="oh-row"><span class="day">{{ day }}</span><span class="time">{{ time }}</span></div>
+          {% endfor %}
+        </div>
+
+        <div class="social-links">
+          {% for icon in ["📘","📸","🐦","▶️","💼"] %}
+          <div class="social-link">{{ icon }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleFaq(item) {
+    item.classList.toggle('open');
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Our Services — WanderNest{% endblock %}
+
+{% block head %}
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, var(--ink) 0%, #1e2a38 100%);
+    padding: 70px 40px;
+    position: relative; overflow: hidden;
+  }
+  .page-hero::after { content: '⭐'; position: absolute; right: 80px; top: 50%; transform: translateY(-50%); font-size: 9rem; opacity: 0.07; }
+  .page-hero-inner { max-width: 1200px; margin: 0 auto; }
+  .page-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); color: var(--white); font-weight: 800; margin-bottom: 10px; }
+  .page-hero h1 em { font-style: italic; color: var(--gold-light); }
+  .page-hero p { color: rgba(255,255,255,0.65); font-size: 1rem; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .service-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px 28px;
+    border: 1px solid var(--border);
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    cursor: default;
+  }
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 48px rgba(14,17,23,0.12);
+    border-color: var(--gold);
+  }
+  .service-icon {
+    width: 62px; height: 62px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(201,146,42,0.15), rgba(201,146,42,0.05));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 22px;
+    border: 1px solid rgba(201,146,42,0.2);
+  }
+  .service-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 10px;
+  }
+  .service-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
+  .service-link {
+    color: var(--gold); font-size: 0.85rem; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    transition: gap 0.2s;
+  }
+  .service-card:hover .service-link { gap: 10px; }
+
+  /* Stats banner */
+  .stats-banner {
+    background: linear-gradient(135deg, var(--gold) 0%, #e0a828 100%);
+    border-radius: 18px;
+    padding: 56px 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    text-align: center;
+  }
+  .stat-item { border-right: 1px solid rgba(14,17,23,0.15); padding: 0 20px; }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem; font-weight: 800;
+    color: var(--ink); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label { font-size: 0.85rem; font-weight: 500; color: rgba(14,17,23,0.65); }
+
+  /* Process steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+  .step-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    text-align: center;
+    position: relative;
+  }
+  .step-num-circle {
+    width: 44px; height: 44px;
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin: 0 auto 18px;
+  }
+  .step-icon { font-size: 1.8rem; margin-bottom: 12px; }
+  .step-title { font-weight: 700; font-size: 0.95rem; color: var(--ink); margin-bottom: 8px; }
+  .step-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+  /* Testimonials */
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .review-card {
+    background: var(--white); border-radius: 14px;
+    padding: 28px 26px; border: 1px solid var(--border);
+    transition: transform 0.2s; 
+  }
+  .review-card:hover { transform: translateY(-3px); }
+  .review-stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 14px; }
+  .review-text { font-size: 0.9rem; color: var(--muted); line-height: 1.7; font-style: italic; margin-bottom: 20px; }
+  .review-author { display: flex; align-items: center; gap: 12px; }
+  .review-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    color: var(--white); font-weight: 700; font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .review-name { font-weight: 600; font-size: 0.9rem; }
+  .review-trip { font-size: 0.78rem; color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="color:var(--gold-light); font-size:0.8rem; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px; font-weight:600;">⭐ Our Services</div>
+    <h1>Everything Travel,<br><em>All in One App</em></h1>
+    <p>From visa support to vehicle rentals — WanderNest is your complete travel companion.</p>
+  </div>
+</div>
+
+<!-- Services Grid -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">What We <span class="accent">Offer</span></div>
+    <p class="section-subtitle">Comprehensive travel services designed to make every journey seamless.</p>
+  </div>
+  <div class="services-grid">
+    {% for s in services %}
+    <div class="service-card">
+      <div class="service-icon">{{ s.icon }}</div>
+      <div class="service-title">{{ s.title }}</div>
+      <div class="service-desc">{{ s.desc }}</div>
+      <div class="service-link">Learn more →</div>
+    </div>
+    {% endfor %}
+    <!-- Extra cards -->
+    <div class="service-card">
+      <div class="service-icon">🗺️</div>
+      <div class="service-title">Visa Assistance</div>
+      <div class="service-desc">End-to-end visa support for 80+ countries with document checklist and expert guidance.</div>
+      <div class="service-link">Learn more →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🧳</div>
+      <div class="service-title">Porter & Baggage</div>
+      <div class="service-desc">Luggage transfer, storage, and doorstep delivery services at airports and railway stations.</div>
+      <div class="service-link">Learn more →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💱</div>
+      <div class="service-title">Forex Exchange</div>
+      <div class="service-desc">Best-rate foreign currency exchange and prepaid forex cards for international travellers.</div>
+      <div class="service-link">Learn more →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎫</div>
+      <div class="service-title">Event & Show Tickets</div>
+      <div class="service-desc">Book cultural shows, concerts, adventure experiences, and local events at your destination.</div>
+      <div class="service-link">Learn more →</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Stats -->
+<div class="section">
+  <div class="stats-banner">
+    {% for num, label in [("50,000+","Happy Travellers"),("500+","Tour Packages"),("80+","Destinations"),("4.9★","Average Rating")] %}
+    <div class="stat-item">
+      <div class="stat-num">{{ num }}</div>
+      <div class="stat-label">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- How it works -->
+<div class="section">
+  <div class="section-header text-center">
+    <div class="section-title">How It <span class="accent">Works</span></div>
+    <p class="section-subtitle" style="margin: 14px auto 0;">Book your dream trip in 4 simple steps.</p>
+  </div>
+  <div class="steps-grid">
+    {% for icon, title, desc in [
+      ("🔍","Search & Discover","Browse hundreds of packages and filter by destination, budget, or duration to find your perfect trip."),
+      ("🗂️","Customize Your Plan","Choose your dates, room types, meal preferences, and add-ons to make the trip truly yours."),
+      ("💳","Secure Booking","Pay safely via UPI, card, or net banking. Instant confirmation email sent to you."),
+      ("✈️","Travel & Enjoy","Our team handles everything. You just pack your bags and create memories!")
+    ] %}
+    <div class="step-card">
+      <div class="step-num-circle">{{ loop.index }}</div>
+      <div class="step-icon">{{ icon }}</div>
+      <div class="step-title">{{ title }}</div>
+      <div class="step-desc">{{ desc }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Testimonials -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">What Travellers <span class="accent">Say</span></div>
+    <p class="section-subtitle">Real stories from real adventurers.</p>
+  </div>
+  <div class="reviews-grid">
+    {% for initials, name, dest, text in [
+      ("AS","Arjun Sharma","Rajasthan Royal Tour","Absolutely seamless experience! From booking to the last day, WanderNest took care of every detail. The Jaisalmer camel safari was a dream come true."),
+      ("PD","Priya Desai","Bali Dream Escape","I was sceptical about booking online, but WanderNest exceeded every expectation. The Ubud villa they arranged was beyond beautiful."),
+      ("RK","Rahul Kumar","Swiss Alps Splendour","Jungfrau at sunrise is something I'll never forget. WanderNest's itinerary was perfectly paced — never too rushed, never too slow."),
+      ("SM","Sneha Mishra","Kerala Backwaters","The houseboat experience was magical. Every detail was arranged thoughtfully and our guide knew every hidden gem in Kerala."),
+      ("VN","Vikram Nair","Thailand Splendour","Bangkok, Phi Phi, and Chiang Mai in one trip! WanderNest made it look easy. Hotel upgrades were a lovely surprise."),
+      ("AJ","Ananya Joshi","Himachal Adventure","River rafting on the Beas, snow at Rohtang, bonfires under stars — this trip gave me stories for a lifetime. Thank you WanderNest!")
+    ] %}
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"{{ text }}"</div>
+      <div class="review-author">
+        <div class="review-avatar">{{ initials }}</div>
+        <div>
+          <div class="review-name">{{ name }}</div>
+          <div class="review-trip">📍 {{ dest }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

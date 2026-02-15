@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+{% block title %}Book Vehicles — WanderNest{% endblock %}
+
+{% block head %}
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, #7b3f20 0%, #5a2c14 100%);
+    padding: 70px 40px;
+    position: relative; overflow: hidden;
+  }
+  .page-hero::after { content: '🚗'; position: absolute; right: 80px; top: 50%; transform: translateY(-50%); font-size: 9rem; opacity: 0.1; }
+  .page-hero-inner { max-width: 1200px; margin: 0 auto; }
+  .page-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); color: var(--white); font-weight: 800; margin-bottom: 10px; }
+  .page-hero h1 em { font-style: italic; color: var(--gold-light); }
+  .page-hero p { color: rgba(255,255,255,0.65); font-size: 1rem; }
+
+  .vehicle-tabs-bar {
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    position: sticky; top: 72px; z-index: 100;
+    box-shadow: 0 2px 12px rgba(14,17,23,0.06);
+  }
+  .vehicle-tabs-inner { max-width: 1200px; margin: 0 auto; padding: 0 40px; display: flex; }
+  .v-tab {
+    padding: 18px 26px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer; border: none; background: none;
+    border-bottom: 3px solid transparent; margin-bottom: -2px;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .v-tab:hover { color: var(--ink); }
+  .v-tab.active { color: #7b3f20; border-bottom-color: #7b3f20; font-weight: 600; }
+
+  .v-panel { display: none; }
+  .v-panel.active { display: block; }
+
+  .vehicle-form-card {
+    background: var(--white); border-radius: 18px;
+    padding: 40px; box-shadow: 0 4px 24px rgba(14,17,23,0.08);
+    border: 1px solid var(--border); max-width: 900px; margin: 0 auto;
+  }
+
+  .vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px; margin-top: 8px;
+  }
+  .vehicle-opt { position: relative; }
+  .vehicle-opt input[type="radio"] { position: absolute; opacity: 0; }
+  .vehicle-opt label {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; padding: 18px 12px;
+    border: 2px solid rgba(14,17,23,0.15);
+    border-radius: 12px; cursor: pointer;
+    transition: all 0.2s; text-align: center; font-size: 0.85rem;
+  }
+  .vehicle-opt input[type="radio"]:checked + label {
+    border-color: #7b3f20;
+    background: rgba(123,63,32,0.06);
+    color: #7b3f20;
+  }
+  .vehicle-opt label .v-icon { font-size: 1.8rem; }
+  .vehicle-opt label .v-name { font-weight: 600; font-size: 0.9rem; }
+  .vehicle-opt label .v-cap { font-size: 0.75rem; color: var(--muted); }
+  .vehicle-opt input[type="radio"]:checked + label .v-cap { color: #7b3f20; }
+
+  .fleet-section { margin-top: 56px; }
+  .fleet-section h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+  .fleet-section p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+  .fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+  .fleet-card {
+    background: var(--white); border-radius: 14px;
+    border: 1px solid var(--border); overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fleet-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(14,17,23,0.1); }
+  .fleet-card-img {
+    height: 160px;
+    background: var(--cloud);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+  }
+  .fleet-card-body { padding: 20px 22px; }
+  .fleet-card-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .fleet-card-spec { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  .fleet-card-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: #7b3f20; }
+  .fleet-card-price span { font-size: 0.75rem; font-family: 'DM Sans'; font-weight: 400; color: var(--muted); }
+  .fleet-tag {
+    display: inline-block; font-size: 0.7rem;
+    background: rgba(123,63,32,0.1); color: #7b3f20;
+    padding: 3px 10px; border-radius: 20px;
+    font-weight: 600; margin-right: 4px; margin-bottom: 4px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="color:var(--gold-light); font-size:0.8rem; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px; font-weight:600;">🚗 Vehicle Rentals</div>
+    <h1>Book Your Ride<br><em>Wherever You Go</em></h1>
+    <p>Cabs, buses, coaches, and self-drives — for every trip, every city.</p>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="vehicle-tabs-bar">
+  <div class="vehicle-tabs-inner">
+    <button class="v-tab active" onclick="switchVTab('cab', this)">🚕 Cab / Car</button>
+    <button class="v-tab" onclick="switchVTab('bus', this)">🚌 Bus / Coach</button>
+    <button class="v-tab" onclick="switchVTab('selfdrv', this)">🗝️ Self-Drive</button>
+  </div>
+</div>
+
+<div class="section">
+
+  <!-- CAB PANEL -->
+  <div id="vtab-cab" class="v-panel active">
+    <div class="vehicle-form-card">
+      <h2 style="font-family:'Playfair Display',serif; font-size:1.45rem; margin-bottom:8px;">🚕 Book a Cab / Car</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Airport transfers, outstation trips, and local packages with professional drivers.</p>
+
+      <form method="POST" action="{{ url_for('book_vehicle') }}">
+        <input type="hidden" name="vehicle_type" value="cab">
+        <div class="form-group">
+          <label>Select Vehicle Type</label>
+          <div class="vehicle-grid">
+            {% for val, icon, name, cap in [
+              ("sedan","🚗","Sedan","4 seats"),
+              ("suv","🚙","SUV / MUV","6–7 seats"),
+              ("hatchback","🚘","Hatchback","4 seats"),
+              ("luxury","🏎️","Luxury Car","3–4 seats"),
+              ("mini","🚐","Mini Van","8 seats"),
+              ("tempo","🚌","Tempo Traveller","12–14 seats")
+            ] %}
+            <div class="vehicle-opt">
+              <input type="radio" name="cab_type" id="cab_{{ val }}" value="{{ val }}" {{ 'checked' if val=='sedan' }}>
+              <label for="cab_{{ val }}">
+                <span class="v-icon">{{ icon }}</span>
+                <span class="v-name">{{ name }}</span>
+                <span class="v-cap">{{ cap }}</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:24px;">
+          <div class="form-group">
+            <label>Trip Type</label>
+            <select name="trip_type">
+              <option>One Way</option>
+              <option>Round Trip</option>
+              <option>Local (8 hrs / 80 km)</option>
+              <option>Airport Pickup</option>
+              <option>Airport Drop</option>
+              <option>Hourly Rental</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>AC / Non-AC</label>
+            <select name="ac_type">
+              <option>AC</option>
+              <option>Non-AC</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pickup Location</label>
+            <input type="text" name="pickup" placeholder="Hotel, airport, address…" required>
+          </div>
+          <div class="form-group">
+            <label>Drop Location</label>
+            <input type="text" name="drop" placeholder="Destination address">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pickup Date</label>
+            <input type="date" name="pickup_date" required>
+          </div>
+          <div class="form-group">
+            <label>Pickup Time</label>
+            <input type="time" name="pickup_time">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" name="name" placeholder="Full name" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-lg" style="background:#7b3f20; color:#fff; width:100%; margin-top:8px;">🚗 Book Cab Now</button>
+      </form>
+    </div>
+
+    <div class="fleet-section">
+      <h2>Our Cab Fleet</h2>
+      <p>Well-maintained, GPS-tracked vehicles with verified professional drivers.</p>
+      <div class="fleet-grid">
+        {% for icon, name, spec, price, tags in [
+          ("🚗","Swift Dzire / Etios","Sedan · AC · 4 Seats","₹12","Per km | Min 80 km"),
+          ("🚙","Ertiga / Innova","SUV · AC · 6–7 Seats","₹18","Per km | Min 80 km"),
+          ("🏎️","Mercedes / BMW","Luxury · AC · 4 Seats","₹45","Per km | Min 40 km"),
+          ("🚐","Tempo Traveller","Van · AC · 12–14 Seats","₹25","Per km | Min 100 km"),
+        ] %}
+        <div class="fleet-card">
+          <div class="fleet-card-img">{{ icon }}</div>
+          <div class="fleet-card-body">
+            <div class="fleet-card-name">{{ name }}</div>
+            <div class="fleet-card-spec">{{ spec }}</div>
+            <div style="margin-bottom: 12px;">
+              {% for t in ["GPS Tracked","Verified Driver","AC Guaranteed"] %}
+              <span class="fleet-tag">{{ t }}</span>
+              {% endfor %}
+            </div>
+            <div class="fleet-card-price">{{ price }} <span>{{ tags }}</span></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- BUS PANEL -->
+  <div id="vtab-bus" class="v-panel">
+    <div class="vehicle-form-card">
+      <h2 style="font-family:'Playfair Display',serif; font-size:1.45rem; margin-bottom:8px;">🚌 Book a Bus / Coach</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Book entire buses for group tours, corporate outings, or pilgrimages.</p>
+
+      <form method="POST" action="{{ url_for('book_vehicle') }}">
+        <input type="hidden" name="vehicle_type" value="bus">
+        <div class="form-group">
+          <label>Bus Type</label>
+          <div class="vehicle-grid">
+            {% for val, icon, name, cap in [
+              ("mini","🚐","Mini Bus","15–20 seats"),
+              ("standard","🚌","Standard Bus","32 seats"),
+              ("luxury","🏌","Luxury Coach","45 seats"),
+              ("sleeper","🛏️","Sleeper Coach","30 berths"),
+              ("double","🚎","Double Decker","60+ seats"),
+              ("tempo","🚑","Tempo Traveller","12 seats")
+            ] %}
+            <div class="vehicle-opt">
+              <input type="radio" name="bus_type_v" id="bv_{{ val }}" value="{{ val }}" {{ 'checked' if val=='standard' }}>
+              <label for="bv_{{ val }}">
+                <span class="v-icon">{{ icon }}</span>
+                <span class="v-name">{{ name }}</span>
+                <span class="v-cap">{{ cap }}</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:24px;">
+          <div class="form-group">
+            <label>Pickup Location</label>
+            <input type="text" name="pickup" placeholder="Starting city / address" required>
+          </div>
+          <div class="form-group">
+            <label>Drop Location</label>
+            <input type="text" name="drop" placeholder="Destination">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" name="pickup_date" required>
+          </div>
+          <div class="form-group">
+            <label>Return Date (if round trip)</label>
+            <input type="date" name="return_date">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Number of Passengers</label>
+            <input type="number" name="passengers" min="1" max="70" placeholder="e.g. 30" required>
+          </div>
+          <div class="form-group">
+            <label>Contact Phone</label>
+            <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Trip Purpose (optional)</label>
+          <select name="purpose">
+            <option>Group Tour / Holiday</option>
+            <option>Corporate Outing</option>
+            <option>Wedding / Event</option>
+            <option>School / College Trip</option>
+            <option>Pilgrimage</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-lg" style="background:#7b3f20; color:#fff; width:100%; margin-top:8px;">🚌 Book Bus Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SELF-DRIVE PANEL -->
+  <div id="vtab-selfdrv" class="v-panel">
+    <div class="vehicle-form-card">
+      <h2 style="font-family:'Playfair Display',serif; font-size:1.45rem; margin-bottom:8px;">🗝️ Self-Drive Rental</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Drive yourself — hourly, daily, or weekly rentals with valid DL required.</p>
+
+      <form method="POST" action="{{ url_for('book_vehicle') }}">
+        <input type="hidden" name="vehicle_type" value="self-drive car">
+        <div class="form-group">
+          <label>Select Vehicle</label>
+          <div class="vehicle-grid">
+            {% for val, icon, name, cap in [
+              ("hatch","🚘","Hatchback","Economy"),
+              ("sedan","🚗","Sedan","Comfort"),
+              ("suv","🚙","SUV","Spacious"),
+              ("xuv","🏎️","XUV / Premium","Luxury"),
+              ("bike","🏍️","Motorbike","Adventure"),
+              ("scoot","🛵","Scooter","City rides")
+            ] %}
+            <div class="vehicle-opt">
+              <input type="radio" name="sd_type" id="sd_{{ val }}" value="{{ val }}" {{ 'checked' if val=='hatch' }}>
+              <label for="sd_{{ val }}">
+                <span class="v-icon">{{ icon }}</span>
+                <span class="v-name">{{ name }}</span>
+                <span class="v-cap">{{ cap }}</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:24px;">
+          <div class="form-group">
+            <label>Pickup City</label>
+            <input type="text" name="pickup" placeholder="City or branch" required>
+          </div>
+          <div class="form-group">
+            <label>Pickup Date & Time</label>
+            <input type="datetime-local" name="pickup_date" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Return Date & Time</label>
+            <input type="datetime-local" name="return_date">
+          </div>
+          <div class="form-group">
+            <label>Fuel Option</label>
+            <select name="fuel">
+              <option>Fuel excluded (pay as you go)</option>
+              <option>Fuel included (prepaid)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Driver's License Number</label>
+            <input type="text" name="dl_number" placeholder="DL-XXXXXXXXXX" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX" required>
+          </div>
+        </div>
+        <div style="background: rgba(201,146,42,0.08); border: 1px solid rgba(201,146,42,0.25); border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; font-size: 0.875rem; color: var(--ink);">
+          ℹ️ <strong>Note:</strong> Valid driving licence, Aadhaar/PAN, and a refundable security deposit are required at the time of vehicle pickup.
+        </div>
+        <button type="submit" class="btn btn-lg" style="background:#7b3f20; color:#fff; width:100%;">🗝️ Book Self-Drive</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchVTab(tab, el) {
+    document.querySelectorAll('.v-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.v-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('vtab-' + tab).classList.add('active');
+    el.classList.add('active');
+  }
+</script>
+{% endblock %}

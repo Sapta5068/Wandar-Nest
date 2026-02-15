@@ -1,0 +1,543 @@
+{% extends "base.html" %}
+{% block title %}WanderNest — Discover the World{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--ink);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&q=80') center/cover no-repeat;
+    opacity: 0.38;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(14,17,23,0.85) 0%, rgba(14,17,23,0.3) 70%);
+  }
+  .hero-inner {
+    position: relative; z-index: 2;
+    max-width: 1200px; margin: 0 auto;
+    padding: 80px 40px 60px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 48px;
+    align-items: center;
+    animation: fadeUp 0.9s ease forwards;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(201,146,42,0.15);
+    border: 1px solid rgba(201,146,42,0.3);
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 24px;
+    max-width: 700px;
+  }
+  .hero-title .italic { font-style: italic; color: var(--gold-light); }
+  .hero-desc {
+    color: rgba(255,255,255,0.78);
+    font-size: 1.15rem;
+    max-width: 520px;
+    line-height: 1.75;
+    margin-bottom: 40px;
+  }
+  .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 60px; }
+  .hero-stats {
+    display: flex; gap: 40px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .hero-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .hero-stat-val span { color: var(--gold-light); }
+  .hero-stat-lbl { color: rgba(255,255,255,0.55); font-size: 0.82rem; margin-top: 4px; }
+  .hero-scroll {
+    position: absolute; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.45);
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    z-index: 2;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Search bar ── */
+  .search-bar-wrap {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(14,17,23,0.3);
+    padding: 28px 28px;
+    position: relative;
+    z-index: 10;
+    width: 100%;
+  }
+  .search-bar-wrap h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+  .search-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: end;
+  }
+  .search-field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .search-field input,
+  .search-field select {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    appearance: none;
+    background: rgba(255,255,255,0.12);
+    color: var(--white);
+  }
+  .search-field input::placeholder { color: rgba(255,255,255,0.45); }
+  .search-field select option      { background: var(--ink); color: var(--white); }
+  .search-field input:focus,
+  .search-field select:focus {
+    border-color: var(--gold-light);
+    background: rgba(255,255,255,0.18);
+  }
+
+  /* ── Features strip ── */
+  .features-strip {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+  }
+  .features-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 28px 40px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .feature-pill {
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .feature-pill:last-child { border-right: none; }
+  .feature-pill-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: rgba(201,146,42,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .feature-pill-txt strong { display: block; font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+  .feature-pill-txt span   { font-size: 0.8rem; color: var(--muted); }
+
+  /* ── Packages grid ── */
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 28px;
+  }
+  .pkg-card { cursor: pointer; }
+  .pkg-img-wrap {
+    position: relative; overflow: hidden;
+    height: 210px;
+  }
+  .pkg-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+  .pkg-card:hover .pkg-img-wrap img { transform: scale(1.07); }
+  .pkg-img-badge {
+    position: absolute; top: 14px; left: 14px;
+  }
+  .pkg-duration {
+    position: absolute; bottom: 14px; right: 14px;
+    background: rgba(14,17,23,0.75);
+    color: var(--white);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    backdrop-filter: blur(6px);
+  }
+  .pkg-body { padding: 22px 24px; }
+  .pkg-location { color: var(--muted); font-size: 0.83rem; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .pkg-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+  .pkg-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin-bottom: 18px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .pkg-footer { display: flex; justify-content: space-between; align-items: center; }
+  .pkg-price { display: flex; flex-direction: column; gap: 2px; }
+  .pkg-price-from { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .pkg-price-amt  { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--ink); }
+  .pkg-price-amt span { font-size: 0.8rem; font-family: 'DM Sans', sans-serif; color: var(--muted); font-weight: 400; }
+  .pkg-rating { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; color: var(--gold); font-weight: 600; }
+
+  /* ── Destinations marquee ── */
+  .marquee-wrap { overflow: hidden; background: var(--gold); padding: 14px 0; }
+  .marquee-inner {
+    display: flex; gap: 48px;
+    width: max-content;
+    animation: marquee 28s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .marquee-dot { color: rgba(14,17,23,0.4); }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── Why WanderNest ── */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .why-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    border: 1px solid var(--border);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .why-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(14,17,23,0.1); }
+  .why-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: rgba(201,146,42,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 22px;
+  }
+  .why-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+  .why-desc  { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    background: linear-gradient(135deg, var(--teal) 0%, #0d5a51 100%);
+    border-radius: 20px;
+    padding: 64px 56px;
+    display: flex; justify-content: space-between; align-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .cta-banner::before {
+    content: '🌍';
+    position: absolute; right: 80px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 8rem; opacity: 0.12;
+  }
+  .cta-banner-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    color: var(--white);
+    font-weight: 800;
+    line-height: 1.2;
+    max-width: 480px;
+  }
+  .cta-banner-title span { color: var(--gold-light); font-style: italic; }
+  .cta-banner-sub { color: rgba(255,255,255,0.7); font-size: 1rem; margin-top: 12px; }
+  .cta-banner-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+
+  <div class="hero-inner">
+    <!-- Left: title, desc, ctas, stats -->
+    <div class="hero-content">
+      <div class="hero-eyebrow">✦ Your journey begins here ✦</div>
+      <h1 class="hero-title">
+        Explore the World,<br>
+        <span class="italic">Your Way.</span>
+      </h1>
+      <p class="hero-desc">
+        From the sun-drenched ghats of Varanasi to the shimmering waters of the Maldives — WanderNest curates journeys that become lifelong stories.
+      </p>
+      <div class="hero-ctas">
+        <a href="{{ url_for('packages') }}" class="btn btn-primary btn-lg">🗺️ Explore Packages</a>
+        <a href="{{ url_for('tickets') }}"  class="btn btn-lg" style="background:rgba(255,255,255,0.12); color: #fff; border: 1.5px solid rgba(255,255,255,0.25);">✈️ Book Tickets</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">500<span>+</span></div>
+          <div class="hero-stat-lbl">Tour Packages</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">80<span>+</span></div>
+          <div class="hero-stat-lbl">Destinations</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">50k<span>+</span></div>
+          <div class="hero-stat-lbl">Happy Travellers</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">4.9<span>★</span></div>
+          <div class="hero-stat-lbl">Average Rating</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Quick Search -->
+    <div class="search-bar-wrap">
+      <h3>🔍 Quick Search</h3>
+      <form action="{{ url_for('packages') }}" method="GET" class="search-grid">
+        <div class="search-field">
+          <label>Destination</label>
+          <input type="text" name="q" placeholder="Where to? (Goa, Bali…)">
+        </div>
+        <div class="search-field">
+          <label>Travel Type</label>
+          <select name="category">
+            <option value="all">All Packages</option>
+            <option value="domestic">Domestic</option>
+            <option value="international">International</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label>Depart Date</label>
+          <input type="date" name="date">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Search →</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="hero-scroll">Scroll<br>↓</div>
+</section>
+
+<!-- ── Features strip ── -->
+<div class="features-strip" style="margin-top: 24px;">
+  <div class="features-inner">
+    <div class="feature-pill">
+      <div class="feature-pill-icon">✅</div>
+      <div class="feature-pill-txt">
+        <strong>Best Price Guarantee</strong>
+        <span>We match any lower fare found</span>
+      </div>
+    </div>
+    <div class="feature-pill">
+      <div class="feature-pill-icon">🕐</div>
+      <div class="feature-pill-txt">
+        <strong>24/7 Support</strong>
+        <span>Help whenever you need it</span>
+      </div>
+    </div>
+    <div class="feature-pill">
+      <div class="feature-pill-icon">🔒</div>
+      <div class="feature-pill-txt">
+        <strong>Secure Payments</strong>
+        <span>256-bit SSL encryption</span>
+      </div>
+    </div>
+    <div class="feature-pill">
+      <div class="feature-pill-icon">↩️</div>
+      <div class="feature-pill-txt">
+        <strong>Free Cancellation</strong>
+        <span>On most packages — no stress</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Destinations Marquee ── -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    {% set places = ["Kerala","Rajasthan","Goa","Himachal Pradesh","Andaman","Kashmir","Leh Ladakh","Coorg","Manali","Ooty","Bali","Dubai","Singapore","Switzerland","Thailand","Maldives","Paris","New Zealand","Kerala","Rajasthan","Goa","Himachal Pradesh","Andaman","Kashmir","Leh Ladakh","Coorg","Manali","Ooty","Bali","Dubai","Singapore","Switzerland","Thailand","Maldives","Paris","New Zealand"] %}
+    {% for p in places %}
+      <span class="marquee-item">{{ p }} <span class="marquee-dot">✦</span></span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ── Featured Packages ── -->
+<div class="section">
+  <div class="section-header">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+      <div>
+        <div class="section-title">Featured <span class="accent">Getaways</span></div>
+        <p class="section-subtitle">Hand-picked journeys for the discerning traveller — inside India and beyond.</p>
+      </div>
+      <a href="{{ url_for('packages') }}" class="btn btn-outline-gold">View All →</a>
+    </div>
+  </div>
+  <div class="pkg-grid">
+    {% for pkg in featured %}
+    <div class="card pkg-card" data-url="{{ url_for('package_detail', pkg_id=pkg.id) }}" onclick="window.location=this.dataset.url">
+      <div class="pkg-img-wrap">
+        <img src="{{ pkg.image_url }}" alt="{{ pkg.name }}">
+        <div class="pkg-img-badge">
+          <span class="badge {{ 'badge-gold' if pkg.category == 'domestic' else 'badge-teal' }}">
+            {{ 'India' if pkg.category == 'domestic' else 'International' }}
+          </span>
+        </div>
+        <div class="pkg-duration">{{ pkg.duration }}</div>
+      </div>
+      <div class="pkg-body">
+        <div class="pkg-location">📍 {{ pkg.location }}</div>
+        <div class="pkg-name">{{ pkg.name }}</div>
+        <div class="pkg-desc">{{ pkg.desc }}</div>
+        <div class="pkg-footer">
+          <div class="pkg-price">
+            <div class="pkg-price-from">Starts from</div>
+            <div class="pkg-price-amt">₹{{ "{:,}".format(pkg.price) }} <span>/ person</span></div>
+          </div>
+          <div class="pkg-rating">★ {{ pkg.rating }} <span style="color:var(--muted); font-weight:400;">({{ pkg.reviews }})</span></div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── Quick Links to sections ── -->
+<div class="section" style="padding-top: 60px; padding-bottom: 60px;">
+  <div class="text-center" style="margin-bottom: 40px;">
+    <div class="section-title">Everything You Need<br>in <span class="accent">One Place</span></div>
+    <p class="section-subtitle" style="margin: 14px auto 0;">Three powerful booking tools to plan your perfect trip from scratch.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+    <a href="{{ url_for('packages') }}" style="display:block; background: linear-gradient(135deg, var(--ink), #1e2530); border-radius: 16px; padding: 36px 30px; text-decoration: none; transition: transform 0.25s; overflow: hidden; position: relative;">
+      <div style="font-size: 2.5rem; margin-bottom: 16px;">🗺️</div>
+      <div style="font-family:'Playfair Display',serif; font-size: 1.3rem; color: var(--white); font-weight:700; margin-bottom: 10px;">Tour Packages</div>
+      <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">Explore curated domestic & international holiday packages with everything included.</div>
+      <span style="color: var(--gold-light); font-weight: 600; font-size: 0.9rem;">Browse packages →</span>
+    </a>
+    <a href="{{ url_for('tickets') }}" style="display:block; background: linear-gradient(135deg, var(--teal), #0d5a51); border-radius: 16px; padding: 36px 30px; text-decoration: none; transition: transform 0.25s;">
+      <div style="font-size: 2.5rem; margin-bottom: 16px;">🎫</div>
+      <div style="font-family:'Playfair Display',serif; font-size: 1.3rem; color: var(--white); font-weight:700; margin-bottom: 10px;">Buy Tickets</div>
+      <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">Book flight, train, and bus tickets online with real-time availability and instant confirmation.</div>
+      <span style="color: var(--gold-light); font-weight: 600; font-size: 0.9rem;">Book tickets →</span>
+    </a>
+    <a href="{{ url_for('vehicles') }}" style="display:block; background: linear-gradient(135deg, #7b3f20, #5a2c14); border-radius: 16px; padding: 36px 30px; text-decoration: none; transition: transform 0.25s;">
+      <div style="font-size: 2.5rem; margin-bottom: 16px;">🚗</div>
+      <div style="font-family:'Playfair Display',serif; font-size: 1.3rem; color: var(--white); font-weight:700; margin-bottom: 10px;">Book Vehicles</div>
+      <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">Reserve cabs, buses, or luxury coaches for your trip — with or without a driver.</div>
+      <span style="color: var(--gold-light); font-weight: 600; font-size: 0.9rem;">Rent vehicles →</span>
+    </a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── Why WanderNest ── -->
+<div class="section">
+  <div class="section-header text-center">
+    <div class="section-title">Why <span class="accent">WanderNest?</span></div>
+    <p class="section-subtitle" style="margin: 14px auto 0;">We've spent years perfecting travel so you don't have to.</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">🧭</div>
+      <div class="why-title">Expert-Curated Itineraries</div>
+      <div class="why-desc">Every package is crafted by seasoned travel experts who've walked those paths — so you get the best of every destination.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💰</div>
+      <div class="why-title">Transparent Pricing</div>
+      <div class="why-desc">Zero hidden fees. The price you see is the price you pay — including taxes, transfers, and stays.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">📞</div>
+      <div class="why-title">Round-the-Clock Support</div>
+      <div class="why-desc">A real human is available 24/7 to resolve any travel hiccup — day, night, or somewhere in between.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🌱</div>
+      <div class="why-title">Sustainable Travel</div>
+      <div class="why-desc">We partner with eco-conscious operators and plant a tree for every booking made through WanderNest.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🔄</div>
+      <div class="why-title">Easy Cancellations</div>
+      <div class="why-desc">Life happens. That's why most of our packages offer free or low-cost cancellation up to 48 hours before departure.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🏆</div>
+      <div class="why-title">Award-Winning Service</div>
+      <div class="why-desc">Recognised as India's Best Online Travel Platform three years in a row by the Tourism Excellence Awards.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CTA Banner ── -->
+<div class="section" style="padding-top: 0;">
+  <div class="cta-banner">
+    <div>
+      <div class="cta-banner-title">Ready to Write Your Next <span>Adventure?</span></div>
+      <div class="cta-banner-sub">Join 50,000+ travellers who trust WanderNest every year.</div>
+    </div>
+    <div class="cta-banner-btns">
+      <a href="{{ url_for('packages') }}" class="btn btn-primary btn-lg">Start Planning →</a>
+      <a href="{{ url_for('contact') }}"  class="btn btn-lg" style="background: rgba(255,255,255,0.15); color: #fff; border: 1.5px solid rgba(255,255,255,0.3);">Talk to an Expert</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
